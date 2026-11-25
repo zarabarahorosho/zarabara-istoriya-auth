@@ -8,8 +8,8 @@
   <title>ZARABARA ИСТОРИЯ · подключение личного VK</title>
   <link rel="stylesheet" href="mini.css?v=20261118-video1">
   <script defer src="vendor/vk-bridge-3.0.2.min.js"></script>
-  <script defer src="mini-auth.js?v=20261118-video1"></script>
-  <script defer src="mini-ui.js?v=20261118-video1"></script>
+  <script defer src="mini-auth.js?v=20261125-transfer"></script>
+  <script defer src="mini-ui.js?v=20261125-transfer"></script>
 </head>
 <body>
   <main>
@@ -31,6 +31,7 @@
       <input id="token" type="password" readonly autocomplete="off" spellcheck="false" aria-describedby="token-help">
       <p id="token-help">Вставь скопированный пакет в программе: Аккаунты → VK · Истории или VK · Личные видео → Своё мини-приложение. Обе карточки используют один вход. Для обычных видео нужна кнопка «Разрешить истории и видео». В пакете есть ключ и срок VK.</p>
       <div class="actions">
+        <button id="desktop" hidden>Передать в программу</button>
         <button id="copy" disabled>Скопировать ключ</button>
         <button id="reveal" class="secondary" disabled>Показать</button>
         <button id="clear" class="secondary">Очистить</button>

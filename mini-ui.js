@@ -7,6 +7,7 @@
   const authorizeVideo = byId('authorize-video');
   const retry = byId('retry');
   const copy = byId('copy');
+  const desktop = byId('desktop');
   const reveal = byId('reveal');
   const field = byId('token');
   let token = '';
@@ -46,13 +47,14 @@
       if (currentAttempt !== attempt) return;
       const granted = api.authorization(response);
       token = granted.token;
-      copyValue = api.copyPacket(granted);
+      copyValue = api.copyPacket(granted, context.userId);
       field.value = token;
       byId('result').hidden = false;
       reveal.disabled = copy.disabled = false;
       status.textContent = (granted.videoGranted ? 'Ключ с разрешениями «Истории» и «Видео» готов.' :
         scope.includes('video') ? 'VK выдал только «Истории». Право «Видео» пока не получено.' : 'Ключ с разрешением «Истории» готов.') +
-        ' Нажми «Скопировать ключ» ниже и вставь его в программу. Ничего не опубликовано.';
+        (desktop.hidden ? ' Нажми «Скопировать ключ» и вставь его в программу.' :
+          ' Нажми «Передать в программу» для проверки профиля.');
       byId('result').scrollIntoView?.({block:'center',behavior:'auto'});
       byId('expiry').textContent = granted.expiresSeconds ?
         'VK указал срок ключа: ' + Math.ceil(granted.expiresSeconds / 60) + ' мин. После истечения получи новый ключ.' :
@@ -73,17 +75,38 @@
   }
   authorize.addEventListener('click', () => authorizeScope('stories'));
   authorizeVideo.addEventListener('click', () => authorizeScope('stories,video'));
+  desktop.addEventListener('click', event => {
+    if (!event.isTrusted || desktop.hidden || !copyValue) return;
+    // The dedicated desktop window listens in this document only.
+    const received = !desktop.dispatchEvent(new CustomEvent('zarabara-transfer', {
+      detail: copyValue, cancelable: true
+    }));
+    if (received) {
+      desktop.hidden = true;
+      clear();
+      status.textContent = 'Вернись в программу. Она проверяет профиль и разрешения в VK.';
+    } else {
+      status.textContent = 'Окно программы закрылось. Используй «Скопировать ключ».';
+    }
+  });
   copy.addEventListener('click', async () => {
     if (!token) return;
+    const currentAttempt = attempt;
     try {
       try {
         await navigator.clipboard.writeText(copyValue);
       } catch (_) {
-        await bounded(window.vkBridge.send('VKWebAppCopyText', { text: copyValue }), 'copy');
+        if (currentAttempt !== attempt) return;
+        const copied = await bounded(window.vkBridge.send('VKWebAppCopyText', { text: copyValue }), 'copy');
+        if (copied?.result !== true) throw new Error('copy declined');
       }
+      if (currentAttempt !== attempt) return;
       status.textContent = 'Ключ скопирован. Вставь его в поле «Ключ личного профиля» в программе ZARABARA ИСТОРИЯ.';
     } catch (_) {
-      status.textContent = 'Браузер не разрешил копирование. Нажми «Показать» и скопируй ключ вручную. В чат ключ отправлять не нужно.';
+      if (currentAttempt !== attempt) return;
+      status.textContent = desktop.hidden ?
+        'Копирование не подтверждено. Нажми «Показать», выдели ключ целиком и нажми Ctrl+C.' :
+        'Копирование не подтверждено. Нажми «Передать в программу».';
     }
   });
   reveal.addEventListener('click', () => {

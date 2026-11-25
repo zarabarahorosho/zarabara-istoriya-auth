@@ -36,8 +36,8 @@
       vk_app_id: String(params.vk_app_id || ''), vk_user_id: String(params.vk_user_id || '')
     }), true);
   }
-  function copyPacket(granted) {
-    return JSON.stringify({zarabara_vk:1,token:granted.token,
+  function copyPacket(granted, profileId) {
+    return JSON.stringify({zarabara_vk:1,token:granted.token,profile_id:profileId,
       expires_at:granted.expiresSeconds ? Math.floor(Date.now()/1000)+granted.expiresSeconds : null});
   }
   function initialize(bridge, host) {
