@@ -46,13 +46,17 @@
       }));
       if (currentAttempt !== attempt) return;
       const granted = api.authorization(response);
+      if (scope.includes('video') && !granted.videoGranted) {
+        status.textContent = 'VK выдал только «Истории». Для личного видео нажми «Разрешить истории и видео» и подтверди доступ к видео в окне VK.';
+        return;
+      }
       token = granted.token;
       copyValue = api.copyPacket(granted, context.userId);
       field.value = token;
       byId('result').hidden = false;
       reveal.disabled = copy.disabled = false;
       status.textContent = (granted.videoGranted ? 'Ключ с разрешениями «Истории» и «Видео» готов.' :
-        scope.includes('video') ? 'VK выдал только «Истории». Право «Видео» пока не получено.' : 'Ключ с разрешением «Истории» готов.') +
+        'Ключ с разрешением «Истории» готов.') +
         (desktop.hidden ? ' Нажми «Скопировать ключ» и вставь его в программу.' :
           ' Нажми «Передать в программу» для проверки профиля.');
       byId('result').scrollIntoView?.({block:'center',behavior:'auto'});
