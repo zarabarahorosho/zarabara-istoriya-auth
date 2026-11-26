@@ -8,6 +8,8 @@
   const retry = byId('retry');
   const copy = byId('copy');
   const desktop = byId('desktop');
+  const permissionOptions = byId('permission-options');
+  const manual = byId('manual');
   const reveal = byId('reveal');
   const field = byId('token');
   let token = '';
@@ -25,6 +27,7 @@
     reveal.textContent = 'Показать';
     reveal.disabled = copy.disabled = true;
     byId('result').hidden = true;
+    if (permissionOptions) permissionOptions.hidden = false;
   }
   function bounded(promise, stage = 'auth') {
     let timer;
@@ -54,12 +57,14 @@
       copyValue = api.copyPacket(granted, context.userId);
       field.value = token;
       byId('result').hidden = false;
+      if (permissionOptions) permissionOptions.hidden = true;
+      if (manual) manual.open = desktop.hidden;
       reveal.disabled = copy.disabled = false;
-      status.textContent = (granted.videoGranted ? 'Ключ с разрешениями «Истории» и «Видео» готов.' :
-        'Ключ с разрешением «Истории» готов.') +
+      status.textContent = (granted.videoGranted ? 'VK вернул ключ для «Истории» и «Видео».' :
+        'VK вернул ключ для историй.') +
         (desktop.hidden ? ' Нажми «Скопировать ключ» и вставь его в программу.' :
-          ' Нажми «Передать в программу» для проверки профиля.');
-      byId('result').scrollIntoView?.({block:'center',behavior:'auto'});
+          ' Нажми «Передать в программу». Она сама проверит доступ.');
+      status.scrollIntoView?.({block:'start',behavior:'auto'});
       byId('expiry').textContent = granted.expiresSeconds ?
         'VK указал срок ключа: ' + Math.ceil(granted.expiresSeconds / 60) + ' мин. После истечения получи новый ключ.' :
         'Срок ключа VK не указал. Если программа сообщит, что он истёк, получи ключ заново.';
@@ -88,9 +93,13 @@
     if (received) {
       desktop.hidden = true;
       clear();
-      status.textContent = 'Вернись в программу. Она проверяет профиль и разрешения в VK.';
+      if (permissionOptions) permissionOptions.hidden = true;
+      status.textContent = 'Вернись в ZARABARA ИСТОРИЯ. Там появится результат проверки доступа к профилю.';
+      status.scrollIntoView?.({block:'start',behavior:'auto'});
     } else {
-      status.textContent = 'Окно программы закрылось. Используй «Скопировать ключ».';
+      desktop.hidden = true;
+      if (manual) manual.open = true;
+      status.textContent = 'Программа не подтвердила приём. Нажми «Скопировать ключ» и вставь его в программе через «Другой способ».';
     }
   });
   copy.addEventListener('click', async () => {

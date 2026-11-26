@@ -6,10 +6,10 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <title>ZARABARA ИСТОРИЯ · подключение личного VK</title>
-  <link rel="stylesheet" href="mini.css?v=20261118-video1">
+  <link rel="stylesheet" href="mini.css?v=20261126-handoff">
   <script defer src="vendor/vk-bridge-3.0.2.min.js"></script>
   <script defer src="mini-auth.js?v=20261125-transfer"></script>
-  <script defer src="mini-ui.js?v=20261125-transfer"></script>
+  <script defer src="mini-ui.js?v=20261126-handoff"></script>
 </head>
 <body>
   <main>
@@ -18,25 +18,29 @@
     <h1>Твои истории.<br>Твой профиль.</h1>
     <p class="intro">Выбери доступ к историям или к историям и обычным видео в твоём личном профиле VK. Подключение выполняй на том же компьютере, где работает программа.</p>
     <div class="status" id="status" role="status" aria-live="polite">Проверяем, открыта ли страница внутри VK…</div>
-    <button id="authorize" disabled>Разрешить доступ к историям</button>
-    <button id="authorize-video" disabled>Разрешить истории и видео</button>
-    <button id="retry" class="secondary" disabled>Повторить запуск</button>
-    <p class="hint">Если открыт серый экран VK, сначала проверь вход в ленте. Для нового ключа не нужно создавать приложение или заходить в кабинет разработчика.</p>
-    <p class="hint"><a href="https://vk.ru/app54894967" target="_blank" rel="noopener noreferrer">Открыть подключение внутри VK</a> · <a href="https://vk.ru/feed" target="_blank" rel="noopener noreferrer">Проверить вход в VK</a></p>
-    <p class="hint">VK покажет запрос разрешения. Подключение ничего не публикует.</p>
-    <p class="hint">Если программа показывает код 5 / 1130, получи новый ключ здесь. Сохраняй тот же VPN-сервер от выдачи ключа до публикации.</p>
+    <div id="permission-options">
+      <button id="authorize" disabled>Разрешить доступ к историям</button>
+      <button id="authorize-video" disabled>Разрешить истории и видео</button>
+      <button id="retry" class="secondary" disabled>Повторить запуск</button>
+      <p class="hint">Если открыт серый экран VK, сначала проверь вход в ленте. Для нового ключа не нужно создавать приложение или заходить в кабинет разработчика.</p>
+      <p class="hint"><a href="https://vk.ru/app54894967" target="_blank" rel="noopener noreferrer">Открыть подключение внутри VK</a> · <a href="https://vk.ru/feed" target="_blank" rel="noopener noreferrer">Проверить вход в VK</a></p>
+      <p class="hint">VK покажет запрос разрешения. Подключение ничего не публикует.</p>
+    </div>
     <noscript><p class="status">Для запуска приложения нужен JavaScript. Разреши его для этой страницы в настройках браузера.</p></noscript>
     <section id="result" hidden>
-      <label for="token">Ключ твоего профиля</label>
-      <input id="token" type="password" readonly autocomplete="off" spellcheck="false" aria-describedby="token-help">
-      <p id="token-help">Вставь скопированный пакет в программе: Аккаунты → VK · Истории или VK · Личные видео → Своё мини-приложение. Обе карточки используют один вход. Для обычных видео нужна кнопка «Разрешить истории и видео». В пакете есть ключ и срок VK.</p>
-      <div class="actions">
-        <button id="desktop" hidden>Передать в программу</button>
-        <button id="copy" disabled>Скопировать ключ</button>
-        <button id="reveal" class="secondary" disabled>Показать</button>
-        <button id="clear" class="secondary">Очистить</button>
-      </div>
+      <button id="desktop" hidden>Передать в программу</button>
+      <details id="manual">
+        <summary>Скопировать ключ вручную</summary>
+        <label for="token">Ключ твоего профиля</label>
+        <input id="token" type="password" readonly autocomplete="off" spellcheck="false" aria-describedby="token-help">
+        <p id="token-help">В программе открой «Другой способ», вставь ключ в поле «Ключ личного профиля» и подтверди подключение.</p>
+        <div class="actions">
+          <button id="copy" disabled>Скопировать ключ</button>
+          <button id="reveal" class="secondary" disabled>Показать</button>
+        </div>
+      </details>
       <p class="hint" id="expiry"></p>
+      <button id="clear" class="secondary">Очистить ключ и выбрать доступ заново</button>
     </section>
     <p class="privacy">Ключ остаётся в памяти этой страницы до закрытия или очистки. Страница не сохраняет его в браузере и не отправляет на сервер ZARABARA. Пароль VK здесь не вводится.</p>
   </main>
